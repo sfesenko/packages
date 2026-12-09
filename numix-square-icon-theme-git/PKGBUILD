@@ -1,0 +1,36 @@
+# Maintainer: 
+# Contributor: 
+
+pkgname=numix-square-icon-theme-custom-git
+pkgver=26.02.21.r0.ab83a4e2
+pkgrel=1
+pkgdesc='Square icon theme from the Numix project'
+arch=('any')
+url='http://numixproject.org/'
+license=('GPL3')
+depends=('numix-icon-theme-git')
+makedepends=('git')
+provides=('numix-square-icon-theme' 'numix-square-light-icon-theme')
+conflicts=('numix-square-icon-theme' 'numix-square-light-icon-theme')
+options=('!strip')
+source=('numix-square-icon-theme::git+https://github.com/numixproject/numix-icon-theme-square.git'
+        '0001-use-firefox-icons-from-18.07.17.patch')
+sha256sums=('SKIP'
+            '70c57fe66a8638550f20da770bec828ddfce84e51b3e2974b73d4b9b55503b9c')
+
+pkgver() {
+  cd numix-square-icon-theme
+  git describe --tags --long | sed 's/-/.r/; s/-g/./'
+}
+
+prepare() {
+  cd numix-square-icon-theme
+  patch -Np1 -i "${srcdir}/0001-use-firefox-icons-from-18.07.17.patch"
+}
+
+package() {
+  cd numix-square-icon-theme
+
+  install -dm 755 "${pkgdir}"/usr/share/icons
+  cp -dr --no-preserve='ownership' Numix-Square{,-Light} "${pkgdir}"/usr/share/icons/
+}
