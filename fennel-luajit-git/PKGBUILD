@@ -1,0 +1,38 @@
+# Maintainer:
+
+_LUA=luajit
+
+pkgname=fennel-luajit-git
+pkgver=1.7.0.r2398.c3f18c2
+pkgrel=1
+pkgdesc="A Lua Lisp language (LuaJIT build)"
+arch=('x86_64')
+url="https://github.com/bakpakin/Fennel"
+license=('MIT')
+depends=('luajit')
+makedepends=('git' 'make' 'luajit')
+provides=('fennel')
+conflicts=('fennel' 'fennel-git')
+replaces=('fennel' 'fennel-git')
+source=('fennel::git+https://git.sr.ht/~technomancy/fennel')
+md5sums=('SKIP')
+
+pkgver() {
+	cd fennel
+	V=$( awk '$1=="##"{ print $2; exit }' changelog.md )
+  R=$(git rev-list --count HEAD)
+  H=$(git rev-parse --short HEAD)
+  echo ${V}.r$R.$H
+}
+
+build() {
+	cd fennel
+	make LUA=${_LUA}
+}
+
+package() {
+	cd fennel
+	mkdir -p "$pkgdir/usr/share/man/man1"
+	make install LUA="${_LUA}" PREFIX="${pkgdir}/usr"
+}
+
